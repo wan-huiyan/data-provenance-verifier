@@ -1,7 +1,7 @@
 {
   "name": "data-provenance-verifier",
   "description": "Verify that external data files in a repository are genuine, not fabricated by an AI agent.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "author": {
     "name": "Huiyan Wan"
   },
