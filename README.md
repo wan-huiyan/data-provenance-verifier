@@ -10,8 +10,8 @@
 > /plugin uninstall data-provenance-verifier@wan-huiyan-data-provenance-verifier
 > ```
 >
-> **Known faults in this old copy:** its example fetch code turns certificate checking off, and it tells
-> Claude to replace files it judges fabricated. Do not rely on either.
+> **Fixed here too:** earlier installs of this plugin turn certificate checking off in the example fetch
+> code and tell Claude to replace files it judges fabricated. Switch to the replacement.
 
 [![GitHub release](https://img.shields.io/github/v/release/wan-huiyan/data-provenance-verifier)](https://github.com/wan-huiyan/data-provenance-verifier/releases) [![Claude Code](https://img.shields.io/badge/Claude_Code-skill-orange)](https://claude.com/claude-code) [![license](https://img.shields.io/github/license/wan-huiyan/data-provenance-verifier)](LICENSE) [![last commit](https://img.shields.io/github/last-commit/wan-huiyan/data-provenance-verifier)](https://github.com/wan-huiyan/data-provenance-verifier/commits)
 
@@ -34,7 +34,7 @@ Claude: Runs three-layer audit:
 
 === Data Provenance Audit ===
 VERIFIED:    data/weather_daily.csv — Open-Meteo API, matched within ±0.4
-FABRICATED:  data/search_trends.csv — MAE 1.8 vs real Google Trends
+DIFFERS:     data/search_trends.csv — more than sampling noise from a browser export
 UNVERIFIED:  data/custom_features.csv — derived/computed, not external
 MISSING:     data/holiday_calendar.csv — no .provenance.md, source unknown
 ```
@@ -78,7 +78,7 @@ npx skills add wan-huiyan/data-provenance-verifier --global
 |-------|-------------|---------|
 | **1. Provenance Check** | Scans for `.provenance.md` companion files, header comments, git blame | Flags files with no documented source |
 | **2. Source Verification** | Fetches sample from real API, compares values within tolerance | Weather: ±0.5°C temp, ±1.0mm precip |
-| **3. Remediation** | Creates provenance docs for verified files, backs up fabricated ones | Replaces fake CSV with real data |
+| **3. Remediation** | Creates provenance docs for verified files, reports the ones that differ | Lists the differing rows; changes no data file |
 
 ## Fabrication Heuristics
 
