@@ -1,4 +1,18 @@
 # Data Provenance Verifier
+
+> **Replaced.** This check now lives in [observational-analysis-rigor](https://github.com/wan-huiyan/observational-analysis-rigor),
+> where certificates are always verified, no data file is ever replaced or overwritten, and the answer is
+> matches, differs or cannot tell. This repository gets no further updates. In Claude Code, one command at a time:
+>
+> ```
+> /plugin marketplace add wan-huiyan/observational-analysis-rigor
+> /plugin install observational-analysis-rigor@wan-huiyan-observational-analysis-rigor
+> /plugin uninstall data-provenance-verifier@wan-huiyan-data-provenance-verifier
+> ```
+>
+> **Fixed here too:** earlier installs of this plugin turn certificate checking off in the example fetch
+> code and tell Claude to replace files it judges fabricated. Switch to the replacement.
+
 [![GitHub release](https://img.shields.io/github/v/release/wan-huiyan/data-provenance-verifier)](https://github.com/wan-huiyan/data-provenance-verifier/releases) [![Claude Code](https://img.shields.io/badge/Claude_Code-skill-orange)](https://claude.com/claude-code) [![license](https://img.shields.io/github/license/wan-huiyan/data-provenance-verifier)](LICENSE) [![last commit](https://img.shields.io/github/last-commit/wan-huiyan/data-provenance-verifier)](https://github.com/wan-huiyan/data-provenance-verifier/commits)
 
 Catch fabricated data files before they contaminate your analysis. A Claude Code skill that audits external data files (CSV, JSON, Excel) for authenticity by checking provenance documentation, spot-checking against real APIs, and flagging suspect files.
@@ -19,8 +33,8 @@ Claude: Runs three-layer audit:
   Layer 3 — Creates .provenance.md for verified files, flags suspect ones
 
 === Data Provenance Audit ===
-VERIFIED:    data/uk_weather_london.csv — Open-Meteo API, matched within ±0.4
-FABRICATED:  data/google_trends_brand.csv — MAE 1.8 vs real Google Trends
+VERIFIED:    data/weather_daily.csv — Open-Meteo API, matched within ±0.4
+DIFFERS:     data/search_trends.csv — more than sampling noise from a browser export
 UNVERIFIED:  data/custom_features.csv — derived/computed, not external
 MISSING:     data/holiday_calendar.csv — no .provenance.md, source unknown
 ```
@@ -36,7 +50,8 @@ claude plugin install data-provenance-verifier@wan-huiyan-data-provenance-verifi
 
 **Claude Code (git clone):**
 ```bash
-git clone https://github.com/wan-huiyan/data-provenance-verifier.git ~/.claude/skills/data-provenance-verifier
+git clone --depth 1 https://github.com/wan-huiyan/data-provenance-verifier.git /tmp/data-provenance-verifier
+mkdir -p ~/.claude/skills && cp -R /tmp/data-provenance-verifier/plugins/data-provenance-verifier ~/.claude/skills/data-provenance-verifier
 ```
 
 **Cursor** (2.4+):
@@ -63,14 +78,14 @@ npx skills add wan-huiyan/data-provenance-verifier --global
 |-------|-------------|---------|
 | **1. Provenance Check** | Scans for `.provenance.md` companion files, header comments, git blame | Flags files with no documented source |
 | **2. Source Verification** | Fetches sample from real API, compares values within tolerance | Weather: ±0.5°C temp, ±1.0mm precip |
-| **3. Remediation** | Creates provenance docs for verified files, backs up fabricated ones | Replaces fake CSV with real data |
+| **3. Remediation** | Creates provenance docs for verified files, reports the ones that differ | Lists the differing rows; changes no data file |
 
 ## Fabrication Heuristics
 
 The skill checks for these red flags:
 - **Suspiciously smooth patterns** — real data has noise
 - **Round numbers where decimals expected** (or vice versa)
-- **Values close but not exact** — MAE 1-3 points = likely fabricated
+- **Values close but not exact**: not proof of anything. Sampled sources such as Google Trends differ by a few points between downloads
 - **No fetching script** but data file exists
 - **Required library not installed** (e.g., `pytrends` missing but Google Trends CSV present)
 - **Data extends beyond source limits** (e.g., daily Google Trends for >90 days when API gives weekly)

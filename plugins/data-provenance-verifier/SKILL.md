@@ -64,10 +64,7 @@ For each unverified file, attempt to verify against the claimed source:
 **Weather data (Open-Meteo, NOAA, Met Office):**
 ```python
 # Fetch 10 days from the real API and compare
-import urllib.request, json, ssl
-ctx = ssl.create_default_context()
-ctx.check_hostname = False
-ctx.verify_mode = ssl.CERT_NONE
+import urllib.request, json  # keep certificate checks on; if the fetch fails, the answer is "cannot tell"
 url = f"https://archive-api.open-meteo.com/v1/archive?latitude={lat}&longitude={lng}&daily=temperature_2m_mean,precipitation_sum&start_date={start}&end_date={end}"
 # Compare: real values should match within ±0.5 for temperature, ±1.0 for precipitation
 ```
@@ -88,7 +85,7 @@ url = f"https://archive-api.open-meteo.com/v1/archive?latitude={lat}&longitude={
 **General heuristics for spotting fabricated data:**
 - Suspiciously smooth patterns (real data has noise)
 - Round numbers where the source provides decimals (or vice versa)
-- Values that are close but not exact (mean absolute error 1-3 points = likely fabricated)
+- Values that are close but not exact are not proof of anything: sampled sources such as Google Trends differ by a few points between downloads
 - No fetching script in the codebase but data file exists
 - The library needed to fetch the data (e.g., pytrends) isn't installed
 - Data extends beyond what the source provides (e.g., daily Google Trends for >90 days
@@ -111,11 +108,10 @@ For each verified file, create or update provenance documentation:
 - **v1 ({date}):** {status — REAL / FABRICATED / UNVERIFIED}
 ```
 
-For files confirmed as fabricated:
-1. Back up the fabricated file as `{filename}.FABRICATED.{ext}`
-2. Fetch real data from the source (use browser automation if needed)
-3. Replace the fabricated file with real data
-4. Document the replacement in the provenance file
+For files that differ from their source:
+1. Do not replace, rename or overwrite the file
+2. Report the differing rows and where the comparison data came from
+3. Let the owner decide what to do
 
 ## Output
 
@@ -125,10 +121,10 @@ Produce a summary report:
 === Data Provenance Audit ===
 
 VERIFIED (real data):
-  data/uk_weather_london.csv — Open-Meteo API, matched within ±0.4
+  data/weather_daily.csv — Open-Meteo API, matched within ±0.4
 
-FABRICATED (replaced):
-  data/google_trends_brand.csv — MAE 1.8 vs real Google Trends, replaced with browser export
+DIFFERS (left unchanged):
+  data/search_trends.csv — differs from a browser export by more than sampling noise; rows listed
 
 UNVERIFIED (no source to check against):
   data/custom_features.csv — appears to be derived/computed, not external
@@ -136,7 +132,7 @@ UNVERIFIED (no source to check against):
 MISSING PROVENANCE:
   data/holiday_calendar.csv — no .provenance.md, source unknown
 
-Actions taken: 1 file replaced, 2 provenance files created, 1 flagged for review
+Actions taken: no data file changed, 2 provenance files created, 2 flagged for review
 ```
 
 ## Key Principle
