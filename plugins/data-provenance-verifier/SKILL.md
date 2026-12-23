@@ -125,10 +125,10 @@ Produce a summary report:
 === Data Provenance Audit ===
 
 VERIFIED (real data):
-  data/uk_weather_london.csv — Open-Meteo API, matched within ±0.4
+  data/weather_daily.csv — Open-Meteo API, matched within ±0.4
 
 FABRICATED (replaced):
-  data/google_trends_brand.csv — MAE 1.8 vs real Google Trends, replaced with browser export
+  data/search_trends.csv — MAE 1.8 vs real Google Trends, replaced with browser export
 
 UNVERIFIED (no source to check against):
   data/custom_features.csv — appears to be derived/computed, not external
